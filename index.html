@@ -1,1 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CashDet - 홈</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#0064FF;--blue-dark:#0052D4;--blue-light:#EEF3FF;
+  --gray-50:#F8F9FA;--gray-100:#F1F3F5;--gray-200:#E9ECEF;
+  --gray-300:#DEE2E6;--gray-400:#ADB5BD;--gray-500:#868E96;
+  --gray-600:#6C757D;--gray-800:#343A40;--gray-900:#212529;
+  --green:#00C073;--red:#FF5252;--orange:#FF8C00;--purple:#7B61FF;
+  --yellow:#FFD600;--pink:#FF6B9D;
+}
+body{font-family:'Pretendard',sans-serif;background:#F0F4FF;min-height:100vh;padding-bottom:80px}
+.container{max-width:480px;margin:0 auto;padding:0 20px}
 
+/* Bottom Nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--gray-200);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 0;cursor:pointer;color:var(--gray-400);font-size:10px;font-weight:600;gap:4px;transition:color .2s}
+.nav-item.active{color:var(--blue)}
+.nav-item svg{width:22px;height:22px}
+
+/* Header */
+.header{padding:20px 0 16px}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.logo-text{font-size:20px;font-weight:900;color:var(--gray-900);letter-spacing:-0.5px}
+.logo-text span{color:var(--blue)}
+.header-greeting{font-size:14px;color:var(--gray-600);font-weight:500}
+.header-greeting strong{color:var(--gray-900)}
+
+/* Cash Card */
+.cash-card{background:linear-gradient(135deg,#0064FF 0%,#0EA5E9 100%);border-radius:20px;padding:28px 24px;margin-bottom:20px;position:relative;overflow:hidden;color:#fff}
+.cash-card::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:rgba(255,255,255,.1);border-radius:50%}
+.cash-card::after{content:'';position:absolute;bottom:-60px;left:20px;width:120px;height:120px;background:rgba(255,255,255,.06);border-radius:50%}
+.cash-label{font-size:13px;font-weight:600;opacity:.8;margin-bottom:8px}
+.cash-amount{font-size:36px;font-weight:900;letter-spacing:-1px;margin-bottom:16px}
+.cash-amount span{font-size:18px;font-weight:600;opacity:.8;margin-left:2px}
+.cash-actions{display:flex;gap:10px;position:relative;z-index:1}
+.cash-btn{flex:1;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.3);color:#fff;padding:10px 0;border-radius:12px;font-family:'Pretendard',sans-serif;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);transition:all .2s}
+.cash-btn:hover{background:rgba(255,255,255,.3)}
+
+/* Section */
+.section{margin-bottom:24px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:17px;font-weight:800;color:var(--gray-900)}
+.section-more{font-size:13px;color:var(--blue);font-weight:600;cursor:pointer}
+
+/* Quick Actions Grid */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick-item{background:#fff;border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.quick-item:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.quick-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.quick-label{font-size:11px;font-weight:700;color:var(--gray-800);text-align:center}
+
+/* Game Cards */
+.game-cards{display:flex;flex-direction:column;gap:12px}
+.game-card{background:#fff;border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.game-card:hover{transform:translateX(4px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.game-card-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.game-card-info{flex:1}
+.game-card-title{font-size:15px;font-weight:700;color:var(--gray-900);margin-bottom:4px}
+.game-card-desc{font-size:12px;color:var(--gray-500);font-weight:500}
+.game-card-reward{font-size:12px;font-weight:700;color:var(--green);background:#E8FAF1;padding:4px 10px;border-radius:20px;white-space:nowrap}
+
+/* Notice Popup */
+.popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.popup-overlay.open{display:flex;animation:fadeIn .3s}
+.popup-box{background:#fff;border-radius:20px;overflow:hidden;width:100%;max-width:340px;position:relative}
+.popup-slides{position:relative}
+.popup-img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--gray-100)}
+.popup-no-img{width:100%;aspect-ratio:1;background:linear-gradient(135deg,var(--blue-light),#fff);display:flex;align-items:center;justify-content:center;font-size:40px}
+.popup-dots{display:flex;justify-content:center;gap:6px;padding:12px 0}
+.popup-dot{width:6px;height:6px;border-radius:50%;background:var(--gray-200);transition:.2s}
+.popup-dot.active{background:var(--blue);width:18px;border-radius:3px}
+.popup-nav{display:flex;border-top:1px solid var(--gray-100)}
+.popup-nav button{flex:1;padding:14px;border:none;background:none;font-family:'Pretendard',sans-serif;font-size:14px;font-weight:600;cursor:pointer;color:var(--gray-600)}
+.popup-nav button.close-btn{color:var(--blue)}
+
+/* Streak */
+.streak-card{background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.streak-days{display:flex;gap:6px;margin-top:12px}
+.streak-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.streak-circle{width:36px;height:36px;border-radius:50%;border:2px solid var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:14px;background:#fff;color:var(--gray-400);font-weight:700;transition:.2s}
+.streak-circle.done{background:var(--blue);border-color:var(--blue);color:#fff}
+.streak-circle.today{background:var(--green);border-color:var(--green);color:#fff;transform:scale(1.15)}
+.streak-circle.special{background:var(--orange);border-color:var(--orange)}
+.streak-label{font-size:9px;font-weight:600;color:var(--gray-400)}
+
+/* Toast */
+.cd-toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--gray-900);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:all .3s;white-space:nowrap;max-width:90%}
+.cd-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.cd-toast.cd-toast-error{background:var(--red)}
+.cd-toast.cd-toast-success{background:var(--green)}
+
+/* Hidden */
+.page{display:none}.page.active{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide-up{animation:slideUp .4s ease}
+</style>
+</head>
+<body>
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popup-overlay">
+  <div class="popup-box">
+    <div class="popup-slides" id="popup-slides"></div>
+    <div class="popup-dots" id="popup-dots"></div>
+    <div class="popup-nav">
+      <button onclick="closePopup(true)">오늘 하루 보지 않기</button>
+      <button class="close-btn" onclick="closePopup(false)">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="showPage('home')" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    홈
+  </div>
+  <div class="nav-item" onclick="showPage('games')" id="nav-games">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 7.5V2H9v5.5l3 3 3-3zM7.5 9H2v6h5.5l3-3-3-3zM9 16.5V22h6v-5.5l-3-3-3 3zM16.5 9l-3 3 3 3H22V9h-5.5z"/></svg>
+    게임
+  </div>
+  <div class="nav-item" onclick="showPage('shop')" id="nav-shop">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.1 17 7 17h11v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0023.45 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+    상점
+  </div>
+  <div class="nav-item" onclick="showPage('mypage')" id="nav-mypage">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    마이페이지
+  </div>
+</nav>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+  <div class="container">
+    <div class="header">
+      <div class="header-top">
+        <div class="logo-text">Cash<span>Det</span></div>
+        <svg width="24" height="24" fill="none" viewBox="0 0 24 24" style="color:var(--gray-400)"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" fill="currentColor"/></svg>
+      </div>
+      <div class="cash-card slide-up">
+        <div class="cash-label">내 캐시</div>
+        <div class="cash-amount" id="home-points">0 <span>캐시</span></div>
+        <div class="cash-actions">
+          <button class="cash-btn" onclick="showPage('shop')">상점 이용하기</button>
+          <button class="cash-btn" onclick="showPage('mypage')">내역 보기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Streak -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">📅 출석 체크</div>
+        <div class="section-more" onclick="showPage('games')">더보기</div>
+      </div>
+      <div class="streak-card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--gray-800)" id="streak-text">연속 출석 중!</div>
+            <div style="font-size:12px;color:var(--gray-500);margin-top:2px">7일 달성 시 20캐시!</div>
+          </div>
+          <button id="attend-btn" onclick="doAttendance()" style="background:var(--blue);color:#fff;border:none;border-radius:12px;padding:10px 18px;font-family:'Pretendard',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:.2s">출석하기</button>
+        </div>
+        <div class="streak-days" id="streak-days"></div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">⚡ 빠른 메뉴</div>
+      </div>
+      <div class="quick-grid">
+        <div class="quick-item" onclick="showPage('games')">
+          <div class="quick-icon" style="background:#EEF3FF">🎮</div>
+          <div class="quick-label">클릭게임</div>
+        </div>
+        <div class="quick-item" onclick="showPage('games')">
+          <div class="quick-icon" style="background:#FFF3E0">🎲</div>
+          <div class="quick-label">복권</div>
+        </div>
+        <div class="quick-item" onclick="showPage('games')">
+          <div class="quick-icon" style="background:#F3E8FF">🎡</div>
+          <div class="quick-label">룰렛</div>
+        </div>
+        <div class="quick-item" onclick="showPage('shop')">
+          <div class="quick-icon" style="background:#E8FAF1">🛍️</div>
+          <div class="quick-label">상점</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Games preview -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">🎯 오늘의 미션</div>
+        <div class="section-more" onclick="showPage('games')">전체보기</div>
+      </div>
+      <div class="game-cards">
+        <div class="game-card" onclick="showPage('games');setTimeout(()=>showGame('click'),100)">
+          <div class="game-card-icon" style="background:#EEF3FF">👆</div>
+          <div class="game-card-info">
+            <div class="game-card-title">1000번 클릭 게임</div>
+            <div class="game-card-desc">하루 5번 · 1000번 클릭시 보상</div>
+          </div>
+          <div class="game-card-reward">+10캐시</div>
+        </div>
+        <div class="game-card" onclick="showPage('games');setTimeout(()=>showGame('lottery'),100)">
+          <div class="game-card-icon" style="background:#FFF3E0">🎰</div>
+          <div class="game-card-info">
+            <div class="game-card-title">행운의 복권</div>
+            <div class="game-card-desc">100캐시로 도전 · 최대 1000캐시</div>
+          </div>
+          <div class="game-card-reward">최대 1000캐시</div>
+        </div>
+        <div class="game-card" onclick="showPage('games');setTimeout(()=>showGame('roulette'),100)">
+          <div class="game-card-icon" style="background:#F3E8FF">🎡</div>
+          <div class="game-card-info">
+            <div class="game-card-title">행운의 룰렛</div>
+            <div class="game-card-desc">50캐시로 스핀 · 랜덤 보상</div>
+          </div>
+          <div class="game-card-reward">랜덤 보상</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: GAMES -->
+<div class="page" id="page-games">
+  <div class="container" style="padding-top:24px">
+    <div style="font-size:22px;font-weight:900;color:var(--gray-900);margin-bottom:20px">🎮 게임센터</div>
+    
+    <!-- Game selector tabs -->
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px;scrollbar-width:none">
+      <button class="game-tab active" onclick="showGame('click')" id="gtab-click">👆 클릭게임</button>
+      <button class="game-tab" onclick="showGame('lottery')" id="gtab-lottery">🎰 복권</button>
+      <button class="game-tab" onclick="showGame('roulette')" id="gtab-roulette">🎡 룰렛</button>
+      <button class="game-tab" onclick="showGame('quiz')" id="gtab-quiz">🧠 퀴즈</button>
+    </div>
+    
+    <!-- Click Game -->
+    <div id="game-click" class="game-panel">
+      <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:4px">1000번 클릭 게임</div>
+          <div style="font-size:13px;color:var(--gray-500)">하루 5번 기회 · 1000번 클릭시 10캐시!</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:20px">
+          <div style="text-align:center">
+            <div style="font-size:28px;font-weight:900;color:var(--blue)" id="click-count">0</div>
+            <div style="font-size:11px;color:var(--gray-400);font-weight:600">클릭 수</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:28px;font-weight:900;color:var(--orange)" id="click-rewards">0</div>
+            <div style="font-size:11px;color:var(--gray-400);font-weight:600">오늘 보상 (<span id="click-max">5</span>번 한도)</div>
+          </div>
+        </div>
+        <!-- Progress bar -->
+        <div style="background:var(--gray-100);border-radius:20px;height:10px;margin-bottom:20px;overflow:hidden">
+          <div id="click-progress" style="height:100%;background:linear-gradient(90deg,var(--blue),#0EA5E9);border-radius:20px;transition:width .1s;width:0%"></div>
+        </div>
+        <div style="text-align:center;margin-bottom:16px;font-size:13px;color:var(--gray-500)" id="click-next-info">목표까지 1000번!</div>
+        <div style="text-align:center">
+          <button id="click-btn" onclick="handleClick()" style="width:140px;height:140px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#0EA5E9);border:none;cursor:pointer;font-size:50px;box-shadow:0 8px 30px rgba(0,100,255,.3);transition:all .1s;-webkit-tap-highlight-color:transparent">
+          </button>
+        </div>
+        <div style="margin-top:20px;font-size:12px;color:var(--gray-400);text-align:center" id="click-status">로딩 중...</div>
+      </div>
+    </div>
+    
+    <!-- Lottery -->
+    <div id="game-lottery" class="game-panel" style="display:none">
+      <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+        <div style="text-align:center;margin-bottom:24px">
+          <div style="font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:4px">🎰 행운의 복권</div>
+          <div style="font-size:13px;color:var(--gray-500)">100캐시 소모 · 최대 1000캐시 당첨!</div>
+        </div>
+        <div id="lottery-ticket" style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:16px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(255,214,0,.1);border-radius:50%"></div>
+          <div style="text-align:center;color:#fff;font-size:13px;font-weight:600;margin-bottom:16px;opacity:.7">CashDet 행운복권</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="lottery-cells">
+            <div class="lotto-cell">?</div><div class="lotto-cell">?</div><div class="lotto-cell">?</div>
+          </div>
+          <div id="lottery-result" style="text-align:center;margin-top:16px;font-size:15px;font-weight:700;color:var(--yellow);min-height:24px"></div>
+        </div>
+        <button onclick="playLottery()" style="width:100%;padding:16px;background:linear-gradient(135deg,var(--orange),#FF6B6B);border:none;border-radius:14px;color:#fff;font-family:'Pretendard',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(255,140,0,.3);transition:all .2s" id="lottery-btn">
+          🎰 복권 긁기 (100캐시)
+        </button>
+        <div style="margin-top:12px;font-size:12px;color:var(--gray-400);text-align:center">꽝, 10캐시, 50캐시, 200캐시, 500캐시, 1000캐시</div>
+      </div>
+    </div>
+    
+    <!-- Roulette -->
+    <div id="game-roulette" class="game-panel" style="display:none">
+      <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:4px">🎡 행운의 룰렛</div>
+          <div style="font-size:13px;color:var(--gray-500)">50캐시 소모 · 랜덤 보상 획득!</div>
+        </div>
+        <div style="display:flex;justify-content:center;position:relative;margin-bottom:20px">
+          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;font-size:24px">▼</div>
+          <canvas id="roulette-canvas" width="280" height="280" style="border-radius:50%;box-shadow:0 4px 20px rgba(0,0,0,.1)"></canvas>
+        </div>
+        <button onclick="spinRoulette()" id="roulette-btn" style="width:100%;padding:16px;background:linear-gradient(135deg,var(--purple),#A855F7);border:none;border-radius:14px;color:#fff;font-family:'Pretendard',sans-serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(123,97,255,.3);transition:all .2s">
+          🎡 룰렛 돌리기 (50캐시)
+        </button>
+        <div id="roulette-result" style="text-align:center;margin-top:12px;font-size:14px;font-weight:700;color:var(--purple);min-height:20px"></div>
+      </div>
+    </div>
+    
+    <!-- Quiz -->
+    <div id="game-quiz" class="game-panel" style="display:none">
+      <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:4px">🧠 일일 퀴즈</div>
+          <div style="font-size:13px;color:var(--gray-500)">하루 1번 · 정답 맞추면 30캐시!</div>
+        </div>
+        <div id="quiz-area">로딩 중...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: SHOP -->
+<div class="page" id="page-shop">
+  <div class="container" style="padding-top:24px">
+    <div style="font-size:22px;font-weight:900;color:var(--gray-900);margin-bottom:8px">🛍️ 상점</div>
+    <div style="font-size:13px;color:var(--gray-500);margin-bottom:20px">캐시로 상품을 구매하세요</div>
+    <div id="shop-products" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div style="text-align:center;padding:40px 0;color:var(--gray-400);grid-column:1/-1">상품 로딩 중...</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: MYPAGE -->
+<div class="page" id="page-mypage">
+  <div class="container" style="padding-top:24px">
+    <div style="font-size:22px;font-weight:900;color:var(--gray-900);margin-bottom:20px">👤 마이페이지</div>
+    
+    <!-- Profile Card -->
+    <div style="background:#fff;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+        <div style="width:56px;height:56px;background:var(--blue-light);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px">👤</div>
+        <div>
+          <div style="font-size:18px;font-weight:800;color:var(--gray-900)" id="my-nick">-</div>
+          <div style="font-size:13px;color:var(--gray-500)" id="my-email">-</div>
+        </div>
+      </div>
+      <div style="background:var(--blue-light);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:12px;color:var(--blue);font-weight:600">내 캐시</div>
+          <div style="font-size:24px;font-weight:900;color:var(--blue)" id="my-points">0</div>
+        </div>
+        <div style="font-size:28px">💰</div>
+      </div>
+    </div>
+
+    <!-- My Menu -->
+    <div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);margin-bottom:16px">
+      <div class="my-menu-item" onclick="showMySection('orders')">
+        <span>📦</span> 구매 대기함
+        <svg style="margin-left:auto" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="my-menu-item" onclick="showMySection('coupons')">
+        <span>🎫</span> 쿠폰함
+        <svg style="margin-left:auto" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="my-menu-item" onclick="showMySection('history')">
+        <span>📊</span> 포인트 내역
+        <svg style="margin-left:auto" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="my-menu-item" onclick="showMySection('editprofile')">
+        <span>✏️</span> 정보 수정
+        <svg style="margin-left:auto" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    
+    <div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+      <div class="my-menu-item" onclick="doLogout()" style="color:var(--red)">
+        <span>🚪</span> 로그아웃
+      </div>
+    </div>
+    
+    <!-- Sub-sections (toggle) -->
+    <div id="my-section" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- Purchase Success Modal -->
+<div class="popup-overlay" id="purchase-modal" style="align-items:center">
+  <div style="background:#fff;border-radius:24px;padding:32px 24px;max-width:320px;width:100%;text-align:center">
+    <div style="font-size:48px;margin-bottom:16px">🎉</div>
+    <div style="font-size:20px;font-weight:800;color:var(--gray-900);margin-bottom:8px">구매 완료!</div>
+    <div style="font-size:14px;color:var(--gray-600);margin-bottom:24px">구매가 완료되었습니다!<br>구매 대기함으로 이동해주세요!</div>
+    <button onclick="goToPurchasePending()" style="width:100%;padding:14px;background:var(--blue);border:none;border-radius:14px;color:#fff;font-family:'Pretendard',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px">구매 대기함으로 가기</button>
+    <button onclick="document.getElementById('purchase-modal').classList.remove('open')" style="width:100%;padding:14px;background:var(--gray-100);border:none;border-radius:14px;color:var(--gray-600);font-family:'Pretendard',sans-serif;font-size:15px;font-weight:600;cursor:pointer">계속 쇼핑하기</button>
+  </div>
+</div>
+
+<style>
+.game-tab{padding:10px 18px;border-radius:20px;border:1.5px solid var(--gray-200);background:#fff;font-family:'Pretendard',sans-serif;font-size:13px;font-weight:700;color:var(--gray-500);cursor:pointer;white-space:nowrap;transition:all .2s}
+.game-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.lotto-cell{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;height:70px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;transition:all .3s}
+.my-menu-item{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--gray-100);cursor:pointer;font-size:15px;font-weight:600;color:var(--gray-800);transition:.2s}
+.my-menu-item:last-child{border-bottom:none}
+.my-menu-item:hover{background:var(--gray-50)}
+.my-menu-item span{font-size:20px}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://gtxxjpjlnlfscwyxrseb.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0eHhqcGpsbmxmc2N3eXhyc2ViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNjQ1OTEsImV4cCI6MjA5MTc0MDU5MX0.356To-p6IE-fOXC_Pp8b3Ey2s2m3MXYyK46XOLaaDV8';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let clickData = null;
+let rouletteSpinning = false;
+let quizAnswered = false;
+
+// === INIT ===
+(async () => {
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) { window.location.href = 'start.html'; return; }
+  currentUser = user;
+  await loadProfile();
+  await loadPopups();
+  await loadAttendance();
+  await loadClickGame();
+  drawRoulette();
+  loadQuiz();
+  loadShop();
+})();
+
+async function loadProfile() {
+  const { data } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
+  currentProfile = data;
+  updatePointsDisplay();
+  document.getElementById('my-nick').textContent = data?.nickname || '-';
+  document.getElementById('my-email').textContent = data?.email || '-';
+}
+
+function updatePointsDisplay() {
+  const p = currentProfile?.points || 0;
+  document.getElementById('home-points').innerHTML = `${p.toLocaleString()} <span>캐시</span>`;
+  document.getElementById('my-points').textContent = p.toLocaleString();
+}
+
+// === PAGE NAVIGATION ===
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'mypage') loadMyPageData();
+}
+
+// === POPUPS ===
+let popupIndex = 0;
+let popups = [];
+async function loadPopups() {
+  const skip = localStorage.getItem('popup_skip_date');
+  if (skip === new Date().toDateString()) return;
+  const { data } = await db.from('notices').select('*').eq('is_active', true).order('sort_order');
+  if (!data || data.length === 0) return;
+  popups = data;
+  renderPopup(0);
+  document.getElementById('popup-overlay').classList.add('open');
+}
+
+function renderPopup(idx) {
+  popupIndex = idx;
+  const notice = popups[idx];
+  const slides = document.getElementById('popup-slides');
+  if (notice.image_url) {
+    slides.innerHTML = `<img src="${notice.image_url}" class="popup-img" alt="공지">`;
+  } else {
+    slides.innerHTML = `<div class="popup-no-img">📢</div>`;
+  }
+  const dots = document.getElementById('popup-dots');
+  dots.innerHTML = popups.map((_, i) => `<div class="popup-dot ${i === idx ? 'active' : ''}" onclick="renderPopup(${i})"></div>`).join('');
+}
+
+function closePopup(skipToday) {
+  if (skipToday) localStorage.setItem('popup_skip_date', new Date().toDateString());
+  document.getElementById('popup-overlay').classList.remove('open');
+}
+
+// === ATTENDANCE ===
+async function loadAttendance() {
+  const today = new Date().toISOString().split('T')[0];
+  const { data: records } = await db.from('attendance').select('*').eq('user_id', currentUser.id).order('checked_date', { ascending: false }).limit(7);
+  
+  const todayRecord = records?.find(r => r.checked_date === today);
+  const streak = records?.length || 0;
+  
+  document.getElementById('streak-text').textContent = streak > 0 ? `현재 ${streak}일 연속 출석 중!` : '오늘 출석 체크하세요!';
+  
+  const btn = document.getElementById('attend-btn');
+  if (todayRecord) {
+    btn.textContent = '✅ 완료';
+    btn.disabled = true;
+    btn.style.background = 'var(--gray-200)';
+    btn.style.color = 'var(--gray-500)';
+  }
+  
+  renderStreakDays(records || [], todayRecord, today);
+}
+
+function renderStreakDays(records, todayRecord, today) {
+  const container = document.getElementById('streak-days');
+  const days = ['1일', '2일', '3일', '4일', '5일', '6일', '7일'];
+  const rewards = [10, 10, 10, 10, 10, 10, 20];
+  const checkedCount = records.length;
+  
+  container.innerHTML = days.map((d, i) => {
+    const done = i < (todayRecord ? checkedCount : checkedCount);
+    const isToday = i === (todayRecord ? checkedCount - 1 : checkedCount);
+    const isSpecial = i === 6;
+    let cls = 'streak-circle';
+    if (done && i < checkedCount) cls += ' done';
+    if (isToday && !todayRecord) cls += ' today';
+    if (isSpecial) cls += ' special';
+    return `<div class="streak-day"><div class="${cls}">${done && i < checkedCount ? '✓' : isSpecial ? '⭐' : rewards[i]}</div><div class="streak-label">${d}</div></div>`;
+  }).join('');
+}
+
+async function doAttendance() {
+  const today = new Date().toISOString().split('T')[0];
+  const { data: existing } = await db.from('attendance').select('id').eq('user_id', currentUser.id).eq('checked_date', today).single();
+  if (existing) return showToast('이미 오늘 출석체크를 하셨습니다!', 'error');
+  
+  // Get streak
+  const { data: records } = await db.from('attendance').select('*').eq('user_id', currentUser.id).order('checked_date', { ascending: false }).limit(6);
+  let streakDay = 1;
+  if (records && records.length > 0) {
+    const lastDate = new Date(records[0].checked_date);
+    const diff = (new Date(today) - lastDate) / (1000 * 60 * 60 * 24);
+    if (diff === 1) streakDay = Math.min((records[0].streak_day || 1) + 1, 7);
+  }
+  
+  const points = streakDay === 7 ? 20 : 10;
+  
+  await db.from('attendance').insert({ user_id: currentUser.id, checked_date: today, streak_day: streakDay, points_earned: points });
+  await addPoints(points, 'attendance', `출석체크 (${streakDay}일차)`);
+  
+  showToast(`🎉 출석 완료! +${points}캐시`, 'success');
+  await loadProfile();
+  await loadAttendance();
+}
+
+// === CLICK GAME ===
+async function loadClickGame() {
+  const today = new Date().toISOString().split('T')[0];
+  const { data } = await db.from('click_game').select('*').eq('user_id', currentUser.id).eq('game_date', today).single();
+  clickData = data || { click_count: 0, rewards_claimed: 0 };
+  updateClickUI();
+}
+
+function updateClickUI() {
+  const clicks = clickData.click_count || 0;
+  const rewards = clickData.rewards_claimed || 0;
+  const inCycle = clicks % 1000;
+  
+  document.getElementById('click-count').textContent = clicks.toLocaleString();
+  document.getElementById('click-rewards').textContent = rewards;
+  document.getElementById('click-progress').style.width = (inCycle / 10) + '%';
+  document.getElementById('click-next-info').textContent = rewards >= 5 ? '오늘 모든 보상을 받았습니다! 내일 다시 도전하세요 🎉' : `다음 보상까지 ${1000 - inCycle}번!`;
+  
+  const btn = document.getElementById('click-btn');
+  if (rewards >= 5) {
+    btn.style.opacity = '0.4';
+    btn.style.cursor = 'not-allowed';
+    document.getElementById('click-status').textContent = '오늘 모든 보상 완료!';
+  } else {
+    document.getElementById('click-status').textContent = `${rewards}/5 보상 완료`;
+  }
+}
+
+let clickTimeout = null;
+async function handleClick() {
+  if ((clickData.rewards_claimed || 0) >= 5) return;
+  
+  const btn = document.getElementById('click-btn');
+  btn.style.transform = 'scale(0.9)';
+  setTimeout(() => btn.style.transform = 'scale(1)', 100);
+  
+  clickData.click_count = (clickData.click_count || 0) + 1;
+  const inCycle = clickData.click_count % 1000;
+  
+  if (inCycle === 0) {
+    clickData.rewards_claimed = (clickData.rewards_claimed || 0) + 1;
+    await saveCLickGame();
+    await addPoints(10, 'click_game', `클릭게임 보상 (${clickData.rewards_claimed}회차)`);
+    await loadProfile();
+    showToast('🎉 1000번 달성! +10캐시', 'success');
+  } else {
+    // Debounce save
+    clearTimeout(clickTimeout);
+    clickTimeout = setTimeout(saveCLickGame, 1000);
+  }
+  
+  updateClickUI();
+}
+
+async function saveCLickGame() {
+  const today = new Date().toISOString().split('T')[0];
+  await db.from('click_game').upsert({
+    user_id: currentUser.id,
+    game_date: today,
+    click_count: clickData.click_count,
+    rewards_claimed: clickData.rewards_claimed
+  }, { onConflict: 'user_id,game_date' });
+}
+
+// === LOTTERY ===
+const lotteryPrizes = [
+  { label: '꽝', cash: 0, emoji: '💸', weight: 50 },
+  { label: '10캐시', cash: 10, emoji: '🎟', weight: 25 },
+  { label: '50캐시', cash: 50, emoji: '🎁', weight: 12 },
+  { label: '200캐시', cash: 200, emoji: '🌟', weight: 8 },
+  { label: '500캐시', cash: 500, emoji: '💫', weight: 4 },
+  { label: '1000캐시', cash: 1000, emoji: '🏆', weight: 1 },
+];
+
+function pickLotteryPrize() {
+  const total = lotteryPrizes.reduce((s, p) => s + p.weight, 0);
+  let r = Math.random() * total;
+  for (const p of lotteryPrizes) { r -= p.weight; if (r <= 0) return p; }
+  return lotteryPrizes[0];
+}
+
+async function playLottery() {
+  if (!currentProfile) return;
+  if (currentProfile.points < 100) return showToast('캐시가 부족합니다! (100캐시 필요)', 'error');
+  
+  const btn = document.getElementById('lottery-btn');
+  btn.disabled = true;
+  btn.textContent = '긁는 중...';
+  
+  const result = pickLotteryPrize();
+  const cells = document.getElementById('lottery-cells').children;
+  const emojis = ['🎰', '💎', '⭐', '🍒', '7️⃣', '🎲'];
+  
+  // Animate
+  for (let i = 0; i < 3; i++) {
+    await new Promise(r => {
+      let count = 0;
+      const iv = setInterval(() => {
+        cells[i].textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        if (++count > 10) {
+          clearInterval(iv);
+          setTimeout(() => {
+            cells[i].textContent = result.emoji;
+            r();
+          }, 100);
+        }
+      }, 80);
+    });
+  }
+  
+  await deductPoints(100, 'lottery', '복권 구매');
+  
+  const resultEl = document.getElementById('lottery-result');
+  if (result.cash > 0) {
+    await addPoints(result.cash, 'lottery', `복권 당첨 (${result.label})`);
+    resultEl.textContent = `🎉 ${result.label} 당첨! +${result.cash}캐시`;
+    showToast(`복권 당첨! +${result.cash}캐시`, 'success');
+  } else {
+    resultEl.textContent = '💸 아쉽지만 꽝! 다시 도전해보세요';
+    showToast('아쉽게도 꽝..', 'error');
+  }
+  
+  await loadProfile();
+  btn.disabled = false;
+  btn.textContent = '🎰 복권 긁기 (100캐시)';
+}
+
+// === ROULETTE ===
+const rouletteItems = [
+  { label: '꽝', color: '#E9ECEF', points: 0 },
+  { label: '5캐시', color: '#0064FF', points: 5 },
+  { label: '꽝', color: '#E9ECEF', points: 0 },
+  { label: '20캐시', color: '#00C073', points: 20 },
+  { label: '꽝', color: '#E9ECEF', points: 0 },
+  { label: '10캐시', color: '#FF8C00', points: 10 },
+  { label: '꽝', color: '#E9ECEF', points: 0 },
+  { label: '100캐시', color: '#FF5252', points: 100 },
+];
+
+let rouletteAngle = 0;
+
+function drawRoulette(rotation = 0) {
+  const canvas = document.getElementById('roulette-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 140, cy = 140, r = 130;
+  const seg = (2 * Math.PI) / rouletteItems.length;
+  
+  ctx.clearRect(0, 0, 280, 280);
+  rouletteItems.forEach((item, i) => {
+    const start = rotation + i * seg - Math.PI / 2;
+    const end = start + seg;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = item.color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + seg / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = item.points > 0 ? '#fff' : '#868E96';
+    ctx.font = 'bold 12px Pretendard,sans-serif';
+    ctx.fillText(item.label, r - 10, 4);
+    ctx.restore();
+  });
+  
+  // Center
+  ctx.beginPath();
+  ctx.arc(cx, cy, 20, 0, 2 * Math.PI);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#E9ECEF';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+async function spinRoulette() {
+  if (rouletteSpinning) return;
+  if (!currentProfile || currentProfile.points < 50) return showToast('캐시가 부족합니다! (50캐시 필요)', 'error');
+  
+  rouletteSpinning = true;
+  document.getElementById('roulette-btn').disabled = true;
+  document.getElementById('roulette-result').textContent = '';
+  
+  const seg = (2 * Math.PI) / rouletteItems.length;
+  const winIdx = Math.floor(Math.random() * rouletteItems.length);
+  const targetAngle = (2 * Math.PI * 5) + (2 * Math.PI - winIdx * seg);
+  
+  let current = 0;
+  const duration = 4000;
+  const start = performance.now();
+  
+  function animate(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 4);
+    current = targetAngle * eased;
+    rouletteAngle = current % (2 * Math.PI);
+    drawRoulette(rouletteAngle);
+    
+    if (progress < 1) { requestAnimationFrame(animate); return; }
+    
+    const winner = rouletteItems[winIdx];
+    (async () => {
+      await deductPoints(50, 'roulette', '룰렛 참여');
+      if (winner.points > 0) {
+        await addPoints(winner.points, 'roulette', `룰렛 당첨 (${winner.label})`);
+        document.getElementById('roulette-result').textContent = `🎉 ${winner.label} 당첨!`;
+        showToast(`룰렛 ${winner.label} 당첨!`, 'success');
+      } else {
+        document.getElementById('roulette-result').textContent = '💸 아쉽게도 꽝!';
+        showToast('아쉽게도 꽝..', 'error');
+      }
+      await loadProfile();
+      rouletteSpinning = false;
+      document.getElementById('roulette-btn').disabled = false;
+    })();
+  }
+  
+  requestAnimationFrame(animate);
+}
+
+// === QUIZ ===
+const quizzes = [
+  { q: '대한민국의 수도는?', options: ['서울', '부산', '대전', '인천'], ans: 0 },
+  { q: '1+1은?', options: ['1', '2', '3', '4'], ans: 1 },
+  { q: '세계에서 가장 큰 바다는?', options: ['대서양', '인도양', '태평양', '북극해'], ans: 2 },
+  { q: '태양계에서 가장 큰 행성은?', options: ['토성', '목성', '천왕성', '해왕성'], ans: 1 },
+  { q: '대한민국 화폐 단위는?', options: ['엔', '달러', '위안', '원'], ans: 3 },
+];
+
+function loadQuiz() {
+  const todayQuiz = quizzes[new Date().getDay() % quizzes.length];
+  const answeredKey = `quiz_${new Date().toDateString()}`;
+  const alreadyAnswered = localStorage.getItem(answeredKey);
+  
+  const area = document.getElementById('quiz-area');
+  if (alreadyAnswered) {
+    area.innerHTML = `<div style="text-align:center;padding:20px;color:var(--gray-500)">✅ 오늘 퀴즈를 이미 풀었습니다!<br>내일 다시 도전해보세요!</div>`;
+    return;
+  }
+  
+  area.innerHTML = `
+    <div style="font-size:16px;font-weight:700;color:var(--gray-900);margin-bottom:20px;line-height:1.5">${todayQuiz.q}</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${todayQuiz.options.map((opt, i) => `
+        <button onclick="answerQuiz(${i},${todayQuiz.ans})" style="width:100%;padding:14px;border:2px solid var(--gray-200);border-radius:12px;background:#fff;font-family:'Pretendard',sans-serif;font-size:14px;font-weight:600;color:var(--gray-800);cursor:pointer;text-align:left;transition:.2s" id="quiz-opt-${i}">
+          ${['①','②','③','④'][i]} ${opt}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function answerQuiz(selected, correct) {
+  const answeredKey = `quiz_${new Date().toDateString()}`;
+  const area = document.getElementById('quiz-area');
+  
+  document.querySelectorAll('[id^="quiz-opt-"]').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.style.background = '#E8FAF1';
+    else if (i === selected && i !== correct) btn.style.background = '#FFF0F0';
+  });
+  
+  if (selected === correct) {
+    localStorage.setItem(answeredKey, '1');
+    await addPoints(30, 'quiz', '일일 퀴즈 정답');
+    await loadProfile();
+    setTimeout(() => {
+      area.innerHTML += `<div style="margin-top:16px;background:#E8FAF1;border-radius:12px;padding:14px;text-align:center;font-weight:700;color:var(--green)">🎉 정답! +30캐시</div>`;
+    }, 300);
+    showToast('정답! +30캐시', 'success');
+  } else {
+    localStorage.setItem(answeredKey, '0');
+    setTimeout(() => {
+      area.innerHTML += `<div style="margin-top:16px;background:#FFF0F0;border-radius:12px;padding:14px;text-align:center;font-weight:700;color:var(--red)">😢 틀렸습니다! 내일 다시 도전해보세요</div>`;
+    }, 300);
+    showToast('아쉽게도 틀렸습니다!', 'error');
+  }
+}
+
+function showGame(name) {
+  document.querySelectorAll('.game-panel').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.game-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('game-' + name).style.display = 'block';
+  document.getElementById('gtab-' + name).classList.add('active');
+}
+
+// === SHOP ===
+async function loadShop() {
+  const { data: products } = await db.from('products').select('*').eq('is_active', true).order('created_at', { ascending: false });
+  const container = document.getElementById('shop-products');
+  
+  if (!products || products.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:60px 0;color:var(--gray-400);grid-column:1/-1">
+      <div style="font-size:40px;margin-bottom:12px">🛍️</div>
+      <div style="font-size:15px;font-weight:600">등록된 상품이 없습니다</div>
+      <div style="font-size:13px;margin-top:4px">곧 새로운 상품이 등록됩니다!</div>
+    </div>`;
+    return;
+  }
+  
+  container.innerHTML = products.map(p => `
+    <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);cursor:pointer;transition:.2s" onclick="buyProduct('${p.id}','${p.name}',${p.price},'${p.image_url||''}')">
+      <div style="aspect-ratio:1;background:var(--gray-100);overflow:hidden">
+        ${p.image_url ? `<img src="${p.image_url}" style="width:100%;height:100%;object-fit:cover">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px">🎁</div>`}
+      </div>
+      <div style="padding:12px">
+        <div style="font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</div>
+        ${p.description ? `<div style="font-size:11px;color:var(--gray-500);margin-bottom:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${p.description}</div>` : ''}
+        <div style="font-size:15px;font-weight:800;color:var(--blue)">${p.price.toLocaleString()}캐시</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function buyProduct(id, name, price, img) {
+  if (!currentProfile) return;
+  if (currentProfile.points < price) return showToast(`포인트가 부족합니다! (${price.toLocaleString()}캐시 필요)`, 'error');
+  
+  if (!confirm(`"${name}"을(를) ${price.toLocaleString()}캐시로 구매하시겠습니까?`)) return;
+  
+  const result = await deductPoints(price, 'purchase', `상품 구매: ${name}`);
+  if (result.error) return showToast(result.error, 'error');
+  
+  await db.from('orders').insert({
+    user_id: currentUser.id,
+    product_id: id,
+    product_name: name,
+    product_image: img,
+    amount: price,
+    status: 'pending'
+  });
+  
+  await loadProfile();
+  document.getElementById('purchase-modal').classList.add('open');
+}
+
+function goToPurchasePending() {
+  document.getElementById('purchase-modal').classList.remove('open');
+  showPage('mypage');
+  setTimeout(() => showMySection('orders'), 200);
+}
+
+// === MYPAGE ===
+async function loadMyPageData() {
+  await loadProfile();
+}
+
+async function showMySection(section) {
+  const container = document.getElementById('my-section');
+  
+  if (section === 'orders') {
+    const { data: orders } = await db.from('orders').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+    const statusMap = { pending: { label: '구매 승인', color: '#FF8C00', step: 1 }, processing: { label: '준비중', color: '#0064FF', step: 2 }, shipped: { label: '발송 완료', color: '#00C073', step: 3 } };
+    
+    container.innerHTML = `
+      <div style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+        <div style="font-size:17px;font-weight:800;color:var(--gray-900);margin-bottom:16px">📦 구매 대기함</div>
+        ${orders && orders.length > 0 ? orders.map(o => {
+          const s = statusMap[o.status] || statusMap.pending;
+          const isShipped = o.status === 'shipped';
+          return `
+            <div style="border:1.5px solid var(--gray-200);border-radius:14px;padding:16px;margin-bottom:12px">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                ${o.product_image ? `<img src="${o.product_image}" style="width:48px;height:48px;border-radius:10px;object-fit:cover">` : `<div style="width:48px;height:48px;border-radius:10px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:22px">🎁</div>`}
+                <div>
+                  <div style="font-size:14px;font-weight:700;color:var(--gray-900)">${o.product_name}</div>
+                  <div style="font-size:12px;color:var(--gray-500)">${o.amount.toLocaleString()}캐시 · ${new Date(o.created_at).toLocaleDateString('ko-KR')}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:0">
+                ${['구매 승인', '준비중', '발송 완료'].map((step, i) => `
+                  <div style="flex:1;text-align:center;position:relative">
+                    <div style="width:24px;height:24px;border-radius:50%;margin:0 auto;background:${s.step > i ? s.color : 'var(--gray-200)'};display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700">${s.step > i ? '✓' : i + 1}</div>
+                    <div style="font-size:10px;font-weight:600;margin-top:4px;color:${s.step > i ? s.color : 'var(--gray-400)'}">${step}</div>
+                    ${i < 2 ? `<div style="position:absolute;top:12px;left:50%;width:100%;height:2px;background:${s.step > i + 1 ? s.color : 'var(--gray-200)'}"></div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              ${isShipped ? `<div style="margin-top:12px;background:#E8FAF1;border-radius:10px;padding:10px;font-size:13px;font-weight:600;color:var(--green);text-align:center">발송이 완료되었습니다. 쿠폰함에서 확인해 주세요 🎫</div>` : ''}
+            </div>`;
+        }).join('') : `<div style="text-align:center;padding:40px 0;color:var(--gray-400)">구매 내역이 없습니다</div>`}
+      </div>`;
+      
+  } else if (section === 'coupons') {
+    const { data: coupons } = await db.from('coupons').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+    container.innerHTML = `
+      <div style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+        <div style="font-size:17px;font-weight:800;color:var(--gray-900);margin-bottom:16px">🎫 쿠폰함</div>
+        ${coupons && coupons.length > 0 ? coupons.map(c => `
+          <div style="border:1.5px dashed ${c.is_used ? 'var(--gray-200)' : 'var(--blue)'};border-radius:14px;padding:16px;margin-bottom:12px;opacity:${c.is_used ? 0.5 : 1}">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-size:14px;font-weight:700;color:${c.is_used ? 'var(--gray-400)' : 'var(--gray-900)'}">${c.product_name}</div>
+                ${c.coupon_code ? `<div style="font-size:12px;color:var(--blue);font-weight:600;margin-top:4px">코드: ${c.coupon_code}</div>` : ''}
+                <div style="font-size:11px;color:var(--gray-400);margin-top:4px">${new Date(c.created_at).toLocaleDateString('ko-KR')}</div>
+              </div>
+              <div style="font-size:24px">${c.is_used ? '✅' : '🎫'}</div>
+            </div>
+          </div>
+        `).join('') : `<div style="text-align:center;padding:40px 0;color:var(--gray-400)">보유한 쿠폰이 없습니다</div>`}
+      </div>`;
+      
+  } else if (section === 'history') {
+    const { data: history } = await db.from('point_history').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(50);
+    const typeLabels = { attendance: '출석체크', click_game: '클릭게임', lottery: '복권', purchase: '구매', admin_adjust: '관리자 조정', roulette: '룰렛', quiz: '퀴즈' };
+    container.innerHTML = `
+      <div style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+        <div style="font-size:17px;font-weight:800;color:var(--gray-900);margin-bottom:16px">📊 포인트 내역</div>
+        ${history && history.length > 0 ? history.map(h => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--gray-800)">${h.description || typeLabels[h.type] || h.type}</div>
+              <div style="font-size:11px;color:var(--gray-400);margin-top:2px">${new Date(h.created_at).toLocaleString('ko-KR')}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:15px;font-weight:700;color:${h.amount > 0 ? 'var(--green)' : 'var(--red)'}">${h.amount > 0 ? '+' : ''}${h.amount.toLocaleString()}캐시</div>
+              <div style="font-size:11px;color:var(--gray-400)">잔액: ${h.balance_after.toLocaleString()}</div>
+            </div>
+          </div>
+        `).join('') : `<div style="text-align:center;padding:40px 0;color:var(--gray-400)">내역이 없습니다</div>`}
+      </div>`;
+      
+  } else if (section === 'editprofile') {
+    container.innerHTML = `
+      <div style="background:#fff;border-radius:20px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+        <div style="font-size:17px;font-weight:800;color:var(--gray-900);margin-bottom:16px">✏️ 정보 수정</div>
+        <div style="margin-bottom:14px">
+          <label style="font-size:13px;font-weight:600;color:var(--gray-600);display:block;margin-bottom:6px">닉네임</label>
+          <input id="edit-nick" value="${currentProfile?.nickname || ''}" style="width:100%;padding:12px 16px;border:1.5px solid var(--gray-200);border-radius:12px;font-family:'Pretendard',sans-serif;font-size:15px;outline:none">
+        </div>
+        <button onclick="saveProfile()" style="width:100%;padding:14px;background:var(--blue);border:none;border-radius:12px;color:#fff;font-family:'Pretendard',sans-serif;font-size:15px;font-weight:700;cursor:pointer">저장하기</button>
+      </div>`;
+  }
+}
+
+async function saveProfile() {
+  const nick = document.getElementById('edit-nick').value.trim();
+  if (!nick) return showToast('닉네임을 입력해주세요.', 'error');
+  await db.from('profiles').update({ nickname: nick }).eq('id', currentUser.id);
+  await loadProfile();
+  showToast('정보가 저장되었습니다!', 'success');
+}
+
+async function doLogout() {
+  if (!confirm('로그아웃 하시겠습니까?')) return;
+  await db.auth.signOut();
+  window.location.href = 'start.html';
+}
+
+// === POINT HELPERS ===
+async function addPoints(amount, type, description) {
+  const pts = currentProfile?.points || 0;
+  const newBal = pts + amount;
+  await db.from('profiles').update({ points: newBal }).eq('id', currentUser.id);
+  await db.from('point_history').insert({ user_id: currentUser.id, amount, type, description, balance_after: newBal });
+  if (currentProfile) currentProfile.points = newBal;
+  updatePointsDisplay();
+}
+
+async function deductPoints(amount, type, description) {
+  const pts = currentProfile?.points || 0;
+  if (pts < amount) return { error: '포인트가 부족합니다.' };
+  const newBal = pts - amount;
+  await db.from('profiles').update({ points: newBal }).eq('id', currentUser.id);
+  await db.from('point_history').insert({ user_id: currentUser.id, amount: -amount, type, description, balance_after: newBal });
+  if (currentProfile) currentProfile.points = newBal;
+  updatePointsDisplay();
+  return { newBalance: newBal };
+}
+
+// === TOAST ===
+function showToast(message, type = 'success') {
+  const existing = document.querySelector('.cd-toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = `cd-toast cd-toast-${type}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+}
+</script>
+</body>
+</html>
