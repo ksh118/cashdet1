@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CashDet - 시작하기</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --blue:#0064FF;--blue-dark:#0052D4;--blue-light:#EEF3FF;
+    --gray-50:#F8F9FA;--gray-100:#F1F3F5;--gray-200:#E9ECEF;
+    --gray-400:#ADB5BD;--gray-600:#6C757D;--gray-800:#343A40;--gray-900:#212529;
+    --green:#00C073;--red:#FF5252;--orange:#FF8C00;
+    --radius:16px;--radius-sm:10px;
+  }
+  body{font-family:'Pretendard',sans-serif;background:#F0F4FF;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .bg-blob{position:fixed;top:-100px;left:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(0,100,255,.12) 0%,transparent 70%);pointer-events:none;z-index:0}
+  .bg-blob2{position:fixed;bottom:-80px;right:-80px;width:400px;height:400px;background:radial-gradient(circle,rgba(0,192,115,.1) 0%,transparent 70%);pointer-events:none;z-index:0}
+  .card{background:#fff;border-radius:24px;padding:40px 36px;width:100%;max-width:420px;position:relative;z-index:1;box-shadow:0 4px 40px rgba(0,100,255,.08)}
+  .logo{text-align:center;margin-bottom:32px}
+  .logo-icon{width:56px;height:56px;background:var(--blue);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .logo-icon svg{color:#fff}
+  .logo h1{font-size:22px;font-weight:800;color:var(--gray-900);letter-spacing:-0.5px}
+  .logo p{font-size:12px;color:var(--gray-400);margin-top:4px;font-weight:500}
+  .beta-badge{display:inline-block;background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+  
+  .tabs{display:flex;background:var(--gray-100);border-radius:12px;padding:4px;margin-bottom:28px}
+  .tab{flex:1;padding:10px;border:none;background:none;font-family:'Pretendard',sans-serif;font-size:14px;font-weight:600;color:var(--gray-400);border-radius:10px;cursor:pointer;transition:all .2s}
+  .tab.active{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  
+  .form-group{margin-bottom:16px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:6px}
+  input{width:100%;padding:14px 16px;border:1.5px solid var(--gray-200);border-radius:12px;font-family:'Pretendard',sans-serif;font-size:15px;color:var(--gray-900);outline:none;transition:all .2s;background:#fff}
+  input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,100,255,.1)}
+  input::placeholder{color:var(--gray-400)}
+  
+  .security-note{background:var(--blue-light);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--blue);font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:16px}
+  
+  .terms-area{margin-bottom:20px}
+  .terms-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .custom-check{width:20px;height:20px;border:2px solid var(--gray-200);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+  .custom-check.checked{background:var(--blue);border-color:var(--blue)}
+  .custom-check svg{display:none}
+  .custom-check.checked svg{display:block}
+  .terms-label{font-size:13px;color:var(--gray-800);font-weight:500}
+  .terms-link{font-size:12px;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline;margin-left:auto}
+  
+  .btn{width:100%;padding:16px;background:var(--blue);color:#fff;border:none;border-radius:14px;font-family:'Pretendard',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:-0.3px}
+  .btn:hover{background:var(--blue-dark);transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,100,255,.3)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{background:var(--gray-200);color:var(--gray-400);cursor:not-allowed;transform:none;box-shadow:none}
+  
+  .divider{text-align:center;margin:20px 0;color:var(--gray-400);font-size:13px;position:relative}
+  .divider::before,.divider::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--gray-200)}
+  .divider::before{left:0}.divider::after{right:0}
+  
+  .msg{padding:12px 14px;border-radius:10px;font-size:13px;font-weight:500;margin-bottom:16px;text-align:center}
+  .msg.success{background:#E8FAF1;color:var(--green)}
+  .msg.error{background:#FFF0F0;color:var(--red)}
+  .msg.info{background:var(--blue-light);color:var(--blue)}
+  
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:flex-end;justify-content:center}
+  .modal-overlay.open{display:flex;animation:fadeIn .2s}
+  .modal{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:500px;max-height:80vh;overflow-y:auto;padding:32px 24px}
+  .modal h3{font-size:18px;font-weight:800;margin-bottom:16px;color:var(--gray-900)}
+  .modal p{font-size:13px;color:var(--gray-600);line-height:1.7;margin-bottom:12px}
+  .modal-close{width:100%;padding:14px;background:var(--gray-100);border:none;border-radius:12px;font-size:15px;font-weight:600;color:var(--gray-800);cursor:pointer;margin-top:16px;font-family:'Pretendard',sans-serif}
+  
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="bg-blob"></div>
+<div class="bg-blob2"></div>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="28" height="28" fill="none" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm1 14.584V18h-2v-1.416A4.001 4.001 0 018 13h2a2 2 0 104 0 4 4 0 01-3-3.874V7h2v2.126A4.002 4.002 0 0116 13a4.001 4.001 0 01-3 3.584z" fill="white"/></svg>
+    </div>
+    <h1>CashDet <span class="beta-badge">BETA</span></h1>
+    <p>앱테크로 캐시를 모아보세요</p>
+  </div>
+  
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')">로그인</button>
+    <button class="tab" onclick="switchTab('signup')">회원가입</button>
+  </div>
+  
+  <div id="msg-area"></div>
+  
+  <!-- LOGIN -->
+  <div id="login-form">
+    <div class="form-group">
+      <label>이메일</label>
+      <input type="email" id="login-email" placeholder="이메일을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label>비밀번호</label>
+      <input type="password" id="login-pw" placeholder="비밀번호를 입력하세요" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn" onclick="doLogin()" id="login-btn">로그인</button>
+  </div>
+  
+  <!-- SIGNUP -->
+  <div id="signup-form" class="hidden">
+    <div class="security-note">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4a3 3 0 110 6 3 3 0 010-6zm0 14c-2.67 0-5.01-1.24-6.5-3.17.02-2.14 4.33-3.33 6.5-3.33s6.48 1.19 6.5 3.33C17.01 17.76 14.67 19 12 19z" fill="currentColor"/></svg>
+      🔒 비밀번호는 암호화되어 안전하게 저장됩니다
+    </div>
+    <div class="form-group">
+      <label>닉네임</label>
+      <input type="text" id="reg-nick" placeholder="닉네임을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label>이메일</label>
+      <input type="email" id="reg-email" placeholder="이메일을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label>비밀번호</label>
+      <input type="password" id="reg-pw" placeholder="8자 이상 입력하세요">
+    </div>
+    <div class="terms-area">
+      <div class="terms-row">
+        <div class="custom-check" id="chk-all" onclick="toggleAll()">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="terms-label" style="font-weight:700">전체 동의</span>
+      </div>
+      <div class="terms-row">
+        <div class="custom-check" id="chk-terms" onclick="toggleCheck('chk-terms')">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="terms-label">(필수) 이용약관 동의</span>
+        <span class="terms-link" onclick="openModal('terms')">자세히</span>
+      </div>
+      <div class="terms-row">
+        <div class="custom-check" id="chk-privacy" onclick="toggleCheck('chk-privacy')">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="terms-label">(필수) 개인정보 처리방침 동의</span>
+        <span class="terms-link" onclick="openModal('privacy')">자세히</span>
+      </div>
+      <div class="terms-row">
+        <div class="custom-check" id="chk-beta" onclick="toggleCheck('chk-beta')">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="terms-label">(필수) 베타 서비스 이용 동의</span>
+        <span class="terms-link" onclick="openModal('beta')">자세히</span>
+      </div>
+    </div>
+    <button class="btn" onclick="doSignup()" id="signup-btn">회원가입</button>
+  </div>
+</div>
+
+<!-- Terms Modals -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 id="modal-title"></h3>
+    <div id="modal-content"></div>
+    <button class="modal-close" onclick="closeModal()">닫기</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://gtxxjpjlnlfscwyxrseb.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd0eHhqcGpsbmxmc2N3eXhyc2ViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNjQ1OTEsImV4cCI6MjA5MTc0MDU5MX0.356To-p6IE-fOXC_Pp8b3Ey2s2m3MXYyK46XOLaaDV8';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Check if already logged in
+(async () => {
+  const { data: { user } } = await db.auth.getUser();
+  if (user) window.location.href = 'index.html';
+})();
+
+// Handle email confirmation redirect
+const hash = window.location.hash;
+if (hash && hash.includes('type=signup')) {
+  showMsg('이메일 인증이 완료되었습니다! 로그인해 주세요 🎉', 'success');
+}
+
+// Check for URL params
+const params = new URLSearchParams(window.location.search);
+if (params.get('verified') === '1') {
+  showMsg('이메일 인증이 완료되었습니다! 로그인해 주세요 🎉', 'success');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('signup-form').classList.toggle('hidden', tab !== 'signup');
+  document.getElementById('msg-area').innerHTML = '';
+}
+
+function showMsg(text, type) {
+  document.getElementById('msg-area').innerHTML = `<div class="msg ${type}">${text}</div>`;
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw = document.getElementById('login-pw').value;
+  if (!email || !pw) return showMsg('이메일과 비밀번호를 입력해주세요.', 'error');
+  
+  document.getElementById('login-btn').disabled = true;
+  document.getElementById('login-btn').textContent = '로그인 중...';
+  
+  const { error } = await db.auth.signInWithPassword({ email, password: pw });
+  
+  if (error) {
+    let msg = '로그인에 실패했습니다.';
+    if (error.message.includes('Invalid login')) msg = '이메일 또는 비밀번호가 올바르지 않습니다.';
+    if (error.message.includes('Email not confirmed')) msg = '이메일 인증이 완료되지 않았습니다. 받은 편지함을 확인해 주세요.';
+    showMsg(msg, 'error');
+    document.getElementById('login-btn').disabled = false;
+    document.getElementById('login-btn').textContent = '로그인';
+    return;
+  }
+  
+  window.location.href = 'index.html';
+}
+
+async function doSignup() {
+  const nick = document.getElementById('reg-nick').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pw = document.getElementById('reg-pw').value;
+  
+  if (!nick || !email || !pw) return showMsg('모든 항목을 입력해주세요.', 'error');
+  if (pw.length < 8) return showMsg('비밀번호는 8자 이상이어야 합니다.', 'error');
+  if (!document.getElementById('chk-terms').classList.contains('checked') ||
+      !document.getElementById('chk-privacy').classList.contains('checked') ||
+      !document.getElementById('chk-beta').classList.contains('checked')) {
+    return showMsg('필수 약관에 모두 동의해 주세요.', 'error');
+  }
+  
+  document.getElementById('signup-btn').disabled = true;
+  document.getElementById('signup-btn').textContent = '가입 중...';
+  
+  const { error } = await db.auth.signUp({
+    email,
+    password: pw,
+    options: {
+      data: { nickname: nick },
+      emailRedirectTo: `${window.location.origin}/start.html?verified=1`
+    }
+  });
+  
+  if (error) {
+    let msg = '회원가입에 실패했습니다.';
+    if (error.message.includes('already registered')) msg = '이미 사용 중인 이메일입니다.';
+    showMsg(msg, 'error');
+    document.getElementById('signup-btn').disabled = false;
+    document.getElementById('signup-btn').textContent = '회원가입';
+    return;
+  }
+  
+  showMsg(`📧 ${email}로 인증 메일을 발송했습니다.\n받은 편지함에서 이메일 인증 링크를 클릭해 주세요!\n(스팸함도 확인해 보세요)`, 'success');
+  document.getElementById('signup-btn').textContent = '메일을 확인해 주세요';
+}
+
+// Terms checkboxes
+function toggleCheck(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('checked');
+  updateAllCheck();
+}
+
+function toggleAll() {
+  const all = document.getElementById('chk-all');
+  const checked = !all.classList.contains('checked');
+  ['chk-all','chk-terms','chk-privacy','chk-beta'].forEach(id => {
+    const el = document.getElementById(id);
+    if (checked) el.classList.add('checked');
+    else el.classList.remove('checked');
+  });
+}
+
+function updateAllCheck() {
+  const checks = ['chk-terms','chk-privacy','chk-beta'];
+  const allChecked = checks.every(id => document.getElementById(id).classList.contains('checked'));
+  const allEl = document.getElementById('chk-all');
+  if (allChecked) allEl.classList.add('checked'); else allEl.classList.remove('checked');
+}
+
+const modalContents = {
+  terms: {
+    title: '이용약관',
+    content: `<p><strong>제1조 (목적)</strong><br>본 약관은 CashDet(이하 "서비스")가 제공하는 앱테크 서비스 이용에 관한 조건 및 절차를 규정함을 목적으로 합니다.</p>
+    <p><strong>제2조 (서비스 이용)</strong><br>• 출석체크, 클릭게임, 복권 등을 통해 캐시를 적립할 수 있습니다.<br>• 적립된 캐시는 상점에서 상품 구매에 사용 가능합니다.<br>• 서비스는 베타 버전으로 운영되며, 일부 기능이 변경될 수 있습니다.</p>
+    <p><strong>제3조 (포인트/캐시 정책)</strong><br>• 캐시는 현금으로 환전되지 않습니다.<br>• 부정한 방법으로 획득한 캐시는 회수될 수 있습니다.<br>• 서비스 운영 중단 시 캐시가 소멸될 수 있습니다.</p>
+    <p><strong>제4조 (베타 서비스)</strong><br>현재 CashDet는 베타 서비스로 운영 중이며, 서비스 내용이 예고 없이 변경될 수 있습니다.</p>`
+  },
+  privacy: {
+    title: '개인정보 처리방침',
+    content: `<p><strong>수집 항목</strong><br>이메일, 닉네임, 비밀번호(암호화 저장), 서비스 이용 기록</p>
+    <p><strong>수집 목적</strong><br>회원 관리, 서비스 제공, 포인트 관리, 상품 발송</p>
+    <p><strong>보유 기간</strong><br>회원 탈퇴 시까지 (단, 법령에 따라 일부 정보는 일정 기간 보관)</p>
+    <p><strong>보안</strong><br>비밀번호는 단방향 암호화(bcrypt)로 저장되며, 원문을 확인할 수 없습니다. Supabase의 보안 인프라를 통해 데이터를 안전하게 관리합니다.</p>`
+  },
+  beta: {
+    title: '베타 서비스 이용 동의',
+    content: `<p>CashDet는 현재 <strong>베타 서비스</strong>로 운영 중입니다.</p>
+    <p>• 서비스 내용, 정책, UI가 예고 없이 변경될 수 있습니다.</p>
+    <p>• 베타 기간 중 취득한 캐시는 서비스 정식 오픈 후에도 유지되나, 정책 변경 시 조정될 수 있습니다.</p>
+    <p>• 버그나 오류가 발생할 수 있으며, 이에 대한 보상은 제공되지 않습니다.</p>
+    <p>• 베타 서비스 종료 후 정식 서비스가 출시됩니다.</p>`
+  }
+};
+
+function openModal(type) {
+  const content = modalContents[type];
+  document.getElementById('modal-title').textContent = content.title;
+  document.getElementById('modal-content').innerHTML = content.content;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+</script>
+</body>
+</html>
